@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AssinaJá — Certificado Digital Online</title>
+  <meta name="description" content="Emita seu certificado digital com segurança, rapidez e validade jurídica. AssinaJá para pessoas e empresas." />
+  <link rel="icon" type="image/png" href="assets/icon-app.png" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Lenis smooth scroll CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/bundled/lenis.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    body { font-family: 'Inter', sans-serif; background: #F2F4F7; }
+    h1, h2, h3, h4 { font-family: 'Sora', sans-serif; }
+
+    /* ── Brand variables ── */
+    :root {
+      --blue:    #1E4BFF;
+      --blue-dk: #1438CC;
+      --gold:    #F2B01E;
+      --coal:    #2F3640;
+      --gray:    #F2F4F7;
+    }
+
+    /* ── Hero background ── */
+    .hero-bg {
+      background:
+        radial-gradient(ellipse 70% 60% at 76% 36%, rgba(30,75,255,.055) 0%, transparent 65%),
+        radial-gradient(ellipse 38% 28% at 82% 85%, rgba(242,176,30,.045) 0%, transparent 60%),
+        #F2F4F7;
+    }
+
+    /* ── Navbar glass ── */
+    .nav-glass {
+      background: rgba(255,255,255,.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(30,75,255,.07);
+    }
+
+    /* ── Grid decoration lines ── */
+    .gl-v {
+      position: absolute; width: 1px; top: 0; bottom: 0;
+      background: rgba(30,75,255,.05); pointer-events: none; z-index: 0;
+      overflow: hidden;
+    }
+    .gl-h {
+      position: absolute; height: 1px; left: 0; right: 0;
+      background: rgba(30,75,255,.05); pointer-events: none; z-index: 0;
+    }
+    @keyframes beam-down {
+      0%   { top: -120px; opacity: 0; }
+      8%   { opacity: 1; }
+      92%  { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+    .beam {
+      position: absolute; width: 1px; height: 100px; left: 0;
+      background: linear-gradient(180deg, transparent, rgba(30,75,255,.35), transparent);
+      opacity: 0;
+    }
+
+    /* ── Certificate card ── */
+    .cert-card {
+      background: linear-gradient(150deg, #fff 0%, #f7f9ff 100%);
+      border: 1px solid rgba(30,75,255,.1);
+      box-shadow:
+        0 1px 3px rgba(30,75,255,.04),
+        0 8px 24px rgba(30,75,255,.07),
+        0 32px 64px rgba(30,75,255,.06);
+    }
+
+    /* ── Floating element cards ── */
+    .float-card {
+      background: #fff;
+      border: 1px solid rgba(30,75,255,.1);
+      box-shadow: 0 4px 16px rgba(30,75,255,.09);
+    }
+
+    /* ── Gold ICP seal ── */
+    @keyframes seal-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(242,176,30,.28); }
+      50%       { box-shadow: 0 0 0 5px rgba(242,176,30,0); }
+    }
+    .seal { animation: seal-glow 2.8s ease-in-out infinite; }
+
+    /* ── Pulse dot ── */
+    @keyframes ping-dot {
+      0%     { transform: scale(1); opacity: .75; }
+      75%, 100% { transform: scale(2.2); opacity: 0; }
+    }
+    .ping { animation: ping-dot 2s cubic-bezier(0,0,.2,1) infinite; }
+
+    /* ── Float animations for badges ── */
+    @keyframes fa { 0%,100% { transform:translateY(0);    } 50% { transform:translateY(-7px);  } }
+    @keyframes fb { 0%,100% { transform:translateY(-3px); } 50% { transform:translateY(4px);   } }
+    @keyframes fc { 0%,100% { transform:translateY(2px);  } 50% { transform:translateY(-5px);  } }
+    @keyframes fd { 0%,100% { transform:translateY(-1px); } 50% { transform:translateY(6px);   } }
+    .fa { animation: fa 3.6s ease-in-out infinite; }
+    .fb { animation: fb 4.2s ease-in-out infinite 0.5s; }
+    .fc { animation: fc 3.2s ease-in-out infinite 1s; }
+    .fd { animation: fd 3.9s ease-in-out infinite 0.3s; }
+
+    /* ── Scroll indicator ── */
+    @keyframes scroll-bob {
+      0%,100% { transform:translateY(0); opacity:1; }
+      60%      { transform:translateY(9px); opacity:0; }
+      61%      { transform:translateY(0); opacity:0; }
+      72%      { opacity:1; }
+    }
+    .scroll-bob { animation: scroll-bob 2s ease-in-out infinite; }
+
+    /* ── Mobile menu ── */
+    #mobile-menu {
+      max-height: 0; opacity: 0; overflow: hidden;
+      transition: max-height .35s ease, opacity .3s ease;
+    }
+    #mobile-menu.open { max-height: 340px; opacity: 1; }
+
+    /* ── QR grid ── */
+    .qr {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 1.5px;
+      padding: 5px;
+      background: #EEF2FF;
+      border-radius: 6px;
+    }
+    .qd { background: #1E4BFF; border-radius: 1.5px; aspect-ratio:1; }
+    .ql { background: transparent; aspect-ratio:1; }
+
+    /* ── Gold underline on headline ── */
+    .gold-line {
+      position: relative;
+      display: inline-block;
+    }
+    .gold-line::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -3px;
+      width: 100%; height: 2.5px;
+      background: var(--gold);
+      border-radius: 99px;
+    }
+  </style>
+</head>
+
+<body class="hero-bg antialiased min-h-screen">
+
+<!-- ================================================================
+     NAVBAR
+     ================================================================ -->
+<header id="navbar" class="nav-glass fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
+
+    <!-- Logo -->
+    <a href="/" class="flex-shrink-0" aria-label="AssinaJá">
+      <img src="assets/logo-horizontal.png" alt="AssinaJá" class="h-8 w-auto" />
+    </a>
+
+    <!-- Desktop nav -->
+    <nav class="hidden md:flex items-center gap-7" aria-label="Principal">
+      <a href="#" class="text-sm font-medium transition-colors duration-200" style="color:rgba(47,54,64,.65)" onmouseover="this.style.color='#1E4BFF'" onmouseout="this.style.color='rgba(47,54,64,.65)'">Como funciona</a>
+      <a href="#" class="text-sm font-medium transition-colors duration-200" style="color:rgba(47,54,64,.65)" onmouseover="this.style.color='#1E4BFF'" onmouseout="this.style.color='rgba(47,54,64,.65)'">Segurança</a>
+      <a href="#" class="text-sm font-medium transition-colors duration-200" style="color:rgba(47,54,64,.65)" onmouseover="this.style.color='#1E4BFF'" onmouseout="this.style.color='rgba(47,54,64,.65)'">Certificados</a>
+      <a href="#" class="text-sm font-medium transition-colors duration-200" style="color:rgba(47,54,64,.65)" onmouseover="this.style.color='#1E4BFF'" onmouseout="this.style.color='rgba(47,54,64,.65)'">Suporte</a>
+    </nav>
+
+    <!-- Desktop CTA -->
+    <a href="#" class="hidden md:inline-flex items-center gap-2 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all duration-200 hover:-translate-y-px" style="background:#1E4BFF;box-shadow:0 2px 10px rgba(30,75,255,.28)" onmouseover="this.style.background='#1438CC'" onmouseout="this.style.background='#1E4BFF'">
+      <i data-lucide="file-text" style="width:16px;height:16px"></i>
+      Emitir certificado
+    </a>
+
+    <!-- Mobile toggle -->
+    <button id="menu-btn" class="md:hidden w-9 h-9 flex items-center justify-center rounded-lg transition-colors" style="color:#2F3640" aria-label="Abrir menu" aria-expanded="false">
+      <i data-lucide="menu" style="width:20px;height:20px"></i>
+    </button>
+  </div>
+
+  <!-- Mobile dropdown -->
+  <div id="mobile-menu" role="navigation">
+    <div style="border-top:1px solid rgba(30,75,255,.06)" class="px-5 pb-5 pt-3 flex flex-col gap-1">
+      <a href="#" class="text-sm font-medium py-2.5 px-3 rounded-lg" style="color:rgba(47,54,64,.7)">Como funciona</a>
+      <a href="#" class="text-sm font-medium py-2.5 px-3 rounded-lg" style="color:rgba(47,54,64,.7)">Segurança</a>
+      <a href="#" class="text-sm font-medium py-2.5 px-3 rounded-lg" style="color:rgba(47,54,64,.7)">Certificados</a>
+      <a href="#" class="text-sm font-medium py-2.5 px-3 rounded-lg" style="color:rgba(47,54,64,.7)">Suporte</a>
+      <a href="#" class="mt-2 flex items-center justify-center gap-2 text-white text-sm font-semibold py-3.5 rounded-lg" style="background:#1E4BFF">
+        <i data-lucide="file-text" style="width:16px;height:16px"></i>
+        Emitir certificado
+      </a>
+    </div>
+  </div>
+</header>
+
+
+<!-- ================================================================
+     HERO SECTION
+     ================================================================ -->
+<main>
+<section class="relative min-h-screen pt-16 overflow-x-hidden">
+
+  <!-- Background grid lines — desktop only -->
+  <div class="hidden lg:block absolute inset-0 pointer-events-none" aria-hidden="true">
+    <div class="gl-v" style="left:6%">
+      <div class="beam" style="animation:beam-down 8s ease-in-out infinite .8s"></div>
+    </div>
+    <div class="gl-v" style="left:50%">
+      <div class="beam" style="animation:beam-down 11s ease-in-out infinite 3.5s"></div>
+    </div>
+    <div class="gl-v" style="right:6%"></div>
+    <div class="gl-h" style="top:64px"></div>
+    <div class="gl-h" style="top:50%"></div>
+  </div>
+
+  <!-- Hero inner wrapper -->
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
+    <div class="min-h-[calc(100vh-64px)] flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-14 lg:gap-8 py-16 lg:py-0">
+
+
+      <!-- ======================================================
+           LEFT CONTENT
+           ====================================================== -->
+      <div class="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left max-w-xl lg:max-w-[540px] xl:max-w-[580px]">
+
+        <!-- Eyebrow badge -->
+        <div id="gs-eyebrow" class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full mb-7 flex-shrink-0" style="border:1px solid rgba(30,75,255,.12);box-shadow:0 1px 6px rgba(30,75,255,.07)">
+          <span class="relative inline-flex h-2 w-2 flex-shrink-0">
+            <span class="ping absolute inset-0 rounded-full" style="background:#F2B01E;opacity:.7"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full" style="background:#F2B01E"></span>
+          </span>
+          <span class="text-xs font-semibold tracking-wide whitespace-nowrap" style="color:#2F3640">Assinatura digital segura e válida</span>
+        </div>
+
+        <!-- Headline -->
+        <h1 id="gs-headline" class="text-[2.6rem] sm:text-5xl lg:text-[3.1rem] xl:text-[3.7rem] font-bold leading-[1.06] tracking-tight mb-6" style="color:#2F3640">
+          Certificado digital<br />
+          <span style="color:#1E4BFF">online, rápido,</span><br />
+          seguro e com<br />
+          <span class="gold-line">validade jurídica.</span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p id="gs-subtitle" class="text-base lg:text-lg leading-relaxed mb-9 max-w-[460px]" style="color:rgba(47,54,64,.55);font-weight:300">
+          A AssinaJá simplifica a emissão e assinatura digital para pessoas e empresas, com segurança, praticidade e suporte humano em todo o processo.
+        </p>
+
+        <!-- CTA buttons -->
+        <div id="gs-ctas" class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto mb-10">
+          <a href="#" class="group flex items-center justify-center gap-2.5 text-white font-semibold text-sm px-7 py-4 rounded-xl transition-all duration-200 hover:-translate-y-0.5" style="background:#1E4BFF;box-shadow:0 4px 18px rgba(30,75,255,.3)" onmouseover="this.style.background='#1438CC'" onmouseout="this.style.background='#1E4BFF'">
+            <i data-lucide="shield-check" style="width:18px;height:18px;flex-shrink:0"></i>
+            Emitir meu certificado
+            <i data-lucide="arrow-right" style="width:16px;height:16px;flex-shrink:0;transition:transform .2s" class="group-hover:translate-x-1"></i>
+          </a>
+          <a href="#" class="group flex items-center justify-center gap-2.5 font-semibold text-sm px-7 py-4 rounded-xl border bg-white hover:bg-[#F2F4F7] transition-all duration-200 hover:-translate-y-0.5" style="color:#2F3640;border-color:rgba(47,54,64,.12)">
+            <i data-lucide="message-circle" style="width:18px;height:18px;flex-shrink:0;color:#22c55e"></i>
+            Falar com especialista
+          </a>
+        </div>
+
+        <!-- Trust badges -->
+        <div id="gs-trust" class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2">
+          <div class="flex items-center gap-1.5 text-xs font-medium" style="color:rgba(47,54,64,.5)">
+            <i data-lucide="map-pin" style="width:13px;height:13px;color:#1E4BFF;flex-shrink:0"></i>
+            Válido em todo o Brasil
+          </div>
+          <div class="hidden sm:block w-px h-3" style="background:rgba(47,54,64,.15)"></div>
+          <div class="flex items-center gap-1.5 text-xs font-medium" style="color:rgba(47,54,64,.5)">
+            <i data-lucide="badge-check" style="width:13px;height:13px;color:#1E4BFF;flex-shrink:0"></i>
+            Validade jurídica
+          </div>
+          <div class="hidden sm:block w-px h-3" style="background:rgba(47,54,64,.15)"></div>
+          <div class="flex items-center gap-1.5 text-xs font-medium" style="color:rgba(47,54,64,.5)">
+            <i data-lucide="lock" style="width:13px;height:13px;color:#1E4BFF;flex-shrink:0"></i>
+            Ambiente seguro
+          </div>
+          <div class="hidden sm:block w-px h-3" style="background:rgba(47,54,64,.15)"></div>
+          <div class="flex items-center gap-1.5 text-xs font-medium" style="color:rgba(47,54,64,.5)">
+            <i data-lucide="headphones" style="width:13px;height:13px;color:#1E4BFF;flex-shrink:0"></i>
+            Suporte humano
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ======================================================
+           RIGHT VISUAL COMPOSITION
+           ====================================================== -->
+      <div id="gs-visual" class="flex-1 flex items-center justify-center relative w-full lg:max-w-[480px] xl:max-w-[520px]">
+
+        <!-- Ambient glow -->
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full blur-3xl" style="background:rgba(30,75,255,.07)"></div>
+          <div class="absolute bottom-8 right-8 w-52 h-52 rounded-full blur-2xl" style="background:rgba(242,176,30,.055)"></div>
+        </div>
+
+        <!-- Composition box — padding gives space to floating elements -->
+        <div class="relative" style="padding:2.5rem 3.5rem 5rem 3.5rem;width:100%;max-width:390px">
+
+
+          <!-- ── CERTIFICATE CARD ── -->
+          <div class="cert-card rounded-2xl relative z-10" style="padding:1.5rem">
+
+            <!-- Gold accent top bar -->
+            <div style="width:44px;height:2.5px;border-radius:99px;background:linear-gradient(90deg,#F2B01E,rgba(242,176,30,.4));margin-bottom:1.25rem"></div>
+
+            <!-- Card header -->
+            <div class="flex items-start justify-between mb-5">
+              <div class="flex items-center gap-2.5">
+                <img src="assets/icon-app.png" alt="" class="w-8 h-8 rounded-xl flex-shrink-0" />
+                <div>
+                  <p style="font-size:9px;font-weight:700;letter-spacing:.12em;color:#1E4BFF;opacity:.6;text-transform:uppercase;margin-bottom:2px">AssinaJá</p>
+                  <p style="font-size:12px;font-weight:700;color:#2F3640">Certificado Digital</p>
+                  <p style="font-size:9px;color:#2F3640;opacity:.4">e-CPF Tipo A3</p>
+                </div>
+              </div>
+              <!-- ICP-Brasil gold seal -->
+              <div class="seal flex flex-col items-center justify-center rounded-full border-2 flex-shrink-0" style="width:48px;height:48px;border-color:#F2B01E;background:#FFFBEB">
+                <span style="font-size:9px;font-weight:900;color:#F2B01E;line-height:1">ICP</span>
+                <span style="font-size:7px;font-weight:700;color:#D4940F;line-height:1">Brasil</span>
+              </div>
+            </div>
+
+            <!-- Holder data -->
+            <div class="space-y-3 mb-5">
+              <div>
+                <p style="font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#2F3640;opacity:.38;margin-bottom:2px">Titular</p>
+                <p style="font-size:13px;font-weight:600;color:#2F3640">João Henrique da Silva</p>
+              </div>
+              <div class="flex gap-8">
+                <div>
+                  <p style="font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#2F3640;opacity:.38;margin-bottom:2px">CPF</p>
+                  <p style="font-size:11px;font-family:monospace;font-weight:500;color:#2F3640">***.456.***-80</p>
+                </div>
+                <div>
+                  <p style="font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#2F3640;opacity:.38;margin-bottom:2px">Validade</p>
+                  <p style="font-size:11px;font-family:monospace;font-weight:500;color:#2F3640">Dez / 2027</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Divider -->
+            <div style="height:1px;background:rgba(30,75,255,.08);margin-bottom:1rem"></div>
+
+            <!-- Bottom row: QR + status -->
+            <div class="flex items-end gap-4">
+
+              <!-- QR Code (CSS grid) -->
+              <div style="width:64px;height:64px;flex-shrink:0">
+                <div class="qr w-full h-full">
+                  <!-- Row 1 --> <div class="qd"></div><div class="qd"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="qd"></div><div class="qd"></div>
+                  <!-- Row 2 --> <div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div>
+                  <!-- Row 3 --> <div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div>
+                  <!-- Row 4 --> <div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="qd"></div><div class="ql"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div>
+                  <!-- Row 5 --> <div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div>
+                  <!-- Row 6 --> <div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="qd"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div>
+                  <!-- Row 7 --> <div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div>
+                  <!-- Row 8 --> <div class="qd"></div><div class="ql"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div>
+                  <!-- Row 9 --> <div class="qd"></div><div class="qd"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="ql"></div><div class="qd"></div><div class="qd"></div><div class="qd"></div>
+                </div>
+              </div>
+
+              <!-- Status area -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 mb-2">
+                  <span class="relative inline-flex h-2 w-2 flex-shrink-0">
+                    <span class="ping absolute inset-0 rounded-full" style="background:#22c55e;opacity:.7"></span>
+                    <span class="relative inline-flex h-2 w-2 rounded-full" style="background:#22c55e"></span>
+                  </span>
+                  <span style="font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#16a34a">Válido</span>
+                </div>
+                <div style="border-radius:8px;padding:8px 10px;background:rgba(30,75,255,.05);border:1px solid rgba(30,75,255,.12)">
+                  <p style="font-size:8px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(30,75,255,.55);margin-bottom:2px">Assinado</p>
+                  <p style="font-size:10px;font-weight:700;font-family:monospace;color:#1E4BFF">digitalmente</p>
+                  <p style="font-size:7px;font-family:monospace;color:#2F3640;opacity:.28;margin-top:2px">SHA-256 · RSA-2048</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- END CERTIFICATE CARD -->
+
+
+          <!-- ── DOCUMENT CARD (tablet and up) ── -->
+          <div class="float-card rounded-xl fb hidden sm:block absolute z-20" style="padding:14px;width:205px;bottom:-3.5rem;right:-2.8rem">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="flex items-center justify-center rounded-lg flex-shrink-0" style="width:28px;height:28px;background:rgba(30,75,255,.08)">
+                <i data-lucide="file-text" style="width:14px;height:14px;color:#1E4BFF"></i>
+              </div>
+              <div class="min-w-0">
+                <p style="font-size:8px;color:#2F3640;opacity:.4;margin-bottom:1px">Documento</p>
+                <p class="truncate" style="font-size:11px;font-weight:700;color:#2F3640">Contrato de Prestação</p>
+              </div>
+            </div>
+            <div class="space-y-1.5 mb-3">
+              <div class="flex items-center gap-1.5">
+                <div class="flex items-center justify-center rounded-full flex-shrink-0" style="width:13px;height:13px;background:#dcfce7;border:1px solid #bbf7d0">
+                  <i data-lucide="check" style="width:7px;height:7px;color:#16a34a"></i>
+                </div>
+                <span style="font-size:10px;color:rgba(47,54,64,.6)">Autenticidade verificada</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <div class="flex items-center justify-center rounded-full flex-shrink-0" style="width:13px;height:13px;background:#dcfce7;border:1px solid #bbf7d0">
+                  <i data-lucide="check" style="width:7px;height:7px;color:#16a34a"></i>
+                </div>
+                <span style="font-size:10px;color:rgba(47,54,64,.6)">Integridade confirmada</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <div class="flex items-center justify-center rounded-full flex-shrink-0" style="width:13px;height:13px;background:#dcfce7;border:1px solid #bbf7d0">
+                  <i data-lucide="check" style="width:7px;height:7px;color:#16a34a"></i>
+                </div>
+                <span style="font-size:10px;color:rgba(47,54,64,.6)">Carimbo de tempo UTC</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between" style="padding-top:8px;border-top:1px solid rgba(30,75,255,.07)">
+              <span style="font-size:9px;font-family:monospace;color:#2F3640;opacity:.28">23:41:07 UTC</span>
+              <span style="font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#16a34a">Assinado</span>
+            </div>
+          </div>
+
+          <!-- ── SHIELD ICON (tablet and up) ── -->
+          <div class="float-card hidden sm:flex items-center justify-center rounded-2xl fc absolute z-20" style="width:46px;height:46px;top:-1.2rem;left:-2rem">
+            <i data-lucide="shield-check" style="width:22px;height:22px;color:#1E4BFF"></i>
+          </div>
+
+          <!-- ── FLOATING BADGE: ICP-Brasil ── -->
+          <div class="hidden sm:flex items-center gap-1.5 rounded-full fa absolute z-20" style="background:#fff;border:1px solid rgba(242,176,30,.35);padding:5px 11px;box-shadow:0 2px 8px rgba(0,0,0,.06);top:-1.5rem;right:.5rem">
+            <div style="width:7px;height:7px;border-radius:50%;background:#F2B01E;flex-shrink:0"></div>
+            <span style="font-size:10px;font-weight:700;color:#2F3640">ICP-Brasil</span>
+          </div>
+
+          <!-- ── FLOATING BADGE: Validação segura ── -->
+          <div class="hidden sm:flex items-center gap-1.5 rounded-full fd absolute z-20" style="background:#fff;border:1px solid rgba(30,75,255,.13);padding:5px 11px;box-shadow:0 2px 8px rgba(0,0,0,.06);top:36%;left:-3.2rem">
+            <i data-lucide="lock" style="width:11px;height:11px;color:#1E4BFF;flex-shrink:0"></i>
+            <span style="font-size:10px;font-weight:700;color:#2F3640">Validação segura</span>
+          </div>
+
+          <!-- ── FLOATING BADGE: Pronto em minutos ── -->
+          <div class="hidden sm:flex items-center gap-1.5 rounded-full fb absolute z-20" style="background:#1E4BFF;padding:5px 11px;box-shadow:0 4px 14px rgba(30,75,255,.3);bottom:6rem;left:-2.8rem;animation-delay:.9s">
+            <i data-lucide="zap" style="width:11px;height:11px;color:#fff;flex-shrink:0"></i>
+            <span style="font-size:10px;font-weight:700;color:#fff">Pronto em minutos</span>
+          </div>
+
+          <!-- ── FLOATING BADGE: Assinado digitalmente ── -->
+          <div class="hidden sm:flex items-center gap-1.5 rounded-full fa absolute z-20" style="background:#f0fdf4;border:1px solid #bbf7d0;padding:5px 11px;box-shadow:0 2px 8px rgba(0,0,0,.06);bottom:1.2rem;right:-.5rem;animation-delay:.7s">
+            <i data-lucide="badge-check" style="width:11px;height:11px;color:#16a34a;flex-shrink:0"></i>
+            <span style="font-size:10px;font-weight:700;color:#15803d">Assinado digitalmente</span>
+          </div>
+
+        </div>
+        <!-- END composition box -->
+      </div>
+      <!-- END RIGHT VISUAL -->
+
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div id="gs-scroll" class="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2" aria-hidden="true">
+    <p style="font-size:9px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:rgba(47,54,64,.28)">Explorar</p>
+    <div class="flex items-start justify-center rounded-full" style="width:20px;height:32px;border:1.5px solid rgba(47,54,64,.18);padding-top:5px">
+      <div class="scroll-bob rounded-full" style="width:4px;height:6px;background:#1E4BFF"></div>
+    </div>
+  </div>
+
+</section>
+</main>
+
+
+<!-- ================================================================
+     SCRIPTS
+     ================================================================ -->
+<script>
+  // ── Icons ──
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+
+  // ── Lenis smooth scroll (optional — page works without it) ──
+  try {
+    const lenis = new Lenis({ duration: 1.2, smoothWheel: true });
+    (function tick(t) { lenis.raf(t); requestAnimationFrame(tick); })(performance.now());
+  } catch (e) { /* Lenis not available — native scroll used */ }
+
+  // ── Mobile menu toggle ──
+  const menuBtn    = document.getElementById('menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  let menuOpen = false;
+
+  function refreshIcons() {
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  menuBtn.addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    mobileMenu.classList.toggle('open', menuOpen);
+    menuBtn.setAttribute('aria-expanded', String(menuOpen));
+    menuBtn.innerHTML = menuOpen
+      ? '<i data-lucide="x" style="width:20px;height:20px"></i>'
+      : '<i data-lucide="menu" style="width:20px;height:20px"></i>';
+    refreshIcons();
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      menuOpen = false;
+      mobileMenu.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      menuBtn.innerHTML = '<i data-lucide="menu" style="width:20px;height:20px"></i>';
+      refreshIcons();
+    });
+  });
+
+  // ── Navbar scroll shadow ──
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').style.boxShadow =
+      window.scrollY > 20 ? '0 2px 24px rgba(30,75,255,.07)' : 'none';
+  }, { passive: true });
+
+  // ── GSAP entrance animations (only if GSAP loaded) ──
+  if (typeof gsap !== 'undefined') {
+    // Set initial hidden states — GSAP manages them from here
+    gsap.set('#navbar',      { y: -18, opacity: 0 });
+    gsap.set('#gs-eyebrow',  { y: 16,  opacity: 0 });
+    gsap.set('#gs-headline', { y: 26,  opacity: 0 });
+    gsap.set('#gs-subtitle', { y: 16,  opacity: 0 });
+    gsap.set('#gs-ctas',     { y: 12,  opacity: 0 });
+    gsap.set('#gs-trust',    { y: 8,   opacity: 0 });
+    gsap.set('#gs-visual',   { x: 32,  opacity: 0 });
+    gsap.set('#gs-scroll',   { opacity: 0 });
+
+    gsap.timeline({ defaults: { ease: 'power3.out' }, delay: 0.08 })
+      .to('#navbar',      { y: 0, opacity: 1, duration: 0.65 })
+      .to('#gs-eyebrow',  { y: 0, opacity: 1, duration: 0.55 }, '-=0.35')
+      .to('#gs-headline', { y: 0, opacity: 1, duration: 0.65 }, '-=0.38')
+      .to('#gs-subtitle', { y: 0, opacity: 1, duration: 0.55 }, '-=0.42')
+      .to('#gs-ctas',     { y: 0, opacity: 1, duration: 0.50 }, '-=0.35')
+      .to('#gs-trust',    { y: 0, opacity: 1, duration: 0.45 }, '-=0.30')
+      .to('#gs-visual',   { x: 0, opacity: 1, duration: 0.85, ease: 'power2.out' }, '-=0.68')
+      .to('#gs-scroll',   { opacity: 1, duration: 0.50 }, '-=0.20');
+  }
+</script>
+
+</body>
+</html>
